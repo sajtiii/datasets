@@ -41,7 +41,7 @@ jobs:
       publish: ${{ steps.version.outputs.publish }}
       languages: ${{ steps.languages.outputs.languages }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || github.event.release.tag_name || inputs.tag }}
           fetch-depth: 0
@@ -99,7 +99,7 @@ jobs:
       BUILD: ${{ matrix.language.build }}
       TEST: ${{ matrix.language.test }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || github.event.release.tag_name || inputs.tag }}
 
@@ -109,7 +109,7 @@ jobs:
           php-version: ${{ matrix.language.toolchain_version }}
 
       - if: matrix.language.toolchain == 'node'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.language.toolchain_version }}
           registry-url: https://registry.npmjs.org

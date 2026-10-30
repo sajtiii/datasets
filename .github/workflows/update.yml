@@ -25,7 +25,7 @@ jobs:
     outputs:
       datasets: ${{ steps.find.outputs.datasets }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - id: find
         env:
@@ -57,7 +57,7 @@ jobs:
       matrix:
         dataset: ${{ fromJSON(needs.discover.outputs.datasets) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Run update/run.sh
         run: bash "datasets/${{ matrix.dataset }}/update/run.sh"
@@ -70,7 +70,7 @@ jobs:
         working-directory: datasets/${{ matrix.dataset }}
         run: pipx run check-jsonschema==0.29.4 --schemafile schema.json data.json
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dataset-${{ matrix.dataset }}
           path: datasets/${{ matrix.dataset }}/data.json
@@ -84,9 +84,9 @@ jobs:
     outputs:
       branch: ${{ steps.commit.outputs.branch }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: dataset-*
           path: artifacts

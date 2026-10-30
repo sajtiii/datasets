@@ -46,7 +46,7 @@ jobs:
             echo "push=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ steps.target.outputs.ref }}
 
@@ -74,7 +74,7 @@ jobs:
       BUILD: ${{ matrix.language.build }}
       TEST: ${{ matrix.language.test }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.discover.outputs.ref }}
 
@@ -84,7 +84,7 @@ jobs:
           php-version: ${{ matrix.language.toolchain_version }}
 
       - if: matrix.language.toolchain == 'node'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.language.toolchain_version }}
 
@@ -97,7 +97,7 @@ jobs:
       - name: Test
         run: bash -c "$TEST"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-${{ matrix.language.name }}
           path: generators/${{ matrix.language.name }}/dist
@@ -108,11 +108,11 @@ jobs:
     needs: [discover, generate]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.discover.outputs.ref }}
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: dist-*
           path: ${{ runner.temp }}/dists
