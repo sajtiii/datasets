@@ -1,0 +1,25 @@
+{
+    "name": "sajtii/datasets-generator",
+    "description": "Generates and tests the sajtii/datasets PHP library in dist/.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.4"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.0"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Sajtii\\Datasets\\": "dist/src/",
+            "Sajtii\\Datasets\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "generate": "@php generate.php",
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

@@ -1,0 +1,14 @@
+# Composer installs the PHP package from the tag's archive, which leaves out every export-ignore
+# path, so the archive keeps only the PHP library, its manifest and the licence files.
+# git archive does not descend into an ignored directory, so each level on the way to
+# generators/php/dist is un-ignored and its other children ignored again.
+/*                      export-ignore
+/.*                     export-ignore
+/composer.json          -export-ignore
+/LICENSE                -export-ignore
+/NOTICE                 -export-ignore
+/generators             -export-ignore
+/generators/*           export-ignore
+/generators/php         -export-ignore
+/generators/php/*       export-ignore
+/generators/php/dist    -export-ignore

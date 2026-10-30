@@ -1,0 +1,24 @@
+{
+    "name": "@sajtii/datasets",
+    "version": "0.0.0",
+    "description": "Countries, regions, subdivisions, currencies, timezones, languages, scripts and locales as typed TypeScript entities.",
+    "type": "module",
+    "main": "./lib/index.js",
+    "types": "./lib/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./lib/index.d.ts",
+            "default": "./lib/index.js"
+        }
+    },
+    "files": [
+        "lib",
+        "data",
+        "NOTICE"
+    ],
+    "license": "MIT",
+    "sideEffects": false,
+    "engines": {
+        "node": ">=20"
+    }
+}

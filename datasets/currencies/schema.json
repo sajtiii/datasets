@@ -1,0 +1,84 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Currencies",
+    "description": "ISO 4217 currencies keyed by alphabetic code; symbols and format from Unicode CLDR.",
+    "type": "object",
+    "properties": {
+        "$schema": {
+            "type": "string"
+        }
+    },
+    "patternProperties": {
+        "^[A-Z]{3}$": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Official ISO 4217 name."
+                },
+                "iso": {
+                    "type": "object",
+                    "properties": {
+                        "numeric": {
+                            "type": "string",
+                            "pattern": "^[0-9]{3}$",
+                            "description": "ISO 4217 numeric code."
+                        }
+                    },
+                    "required": [
+                        "numeric"
+                    ],
+                    "additionalProperties": false
+                },
+                "symbols": {
+                    "type": "object",
+                    "properties": {
+                        "local": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Symbol in the currency's home locale (CLDR); ambiguous across currencies ($, kr). The ISO code where CLDR has none. This is what {symbol} in format stands for."
+                        },
+                        "international": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Unambiguous English symbol for multi-currency contexts (CA$, A$, or the ISO code)."
+                        }
+                    },
+                    "required": [
+                        "local",
+                        "international"
+                    ],
+                    "additionalProperties": false
+                },
+                "decimals": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4,
+                    "description": "ISO 4217 minor unit digits (JPY 0, HUF 2, BHD 3)."
+                },
+                "format": {
+                    "type": "string",
+                    "description": "Display template with {amount} and {symbol} (symbols.local) placeholders, from the home locale's CLDR currency pattern.",
+                    "allOf": [
+                        {
+                            "pattern": "\\{amount\\}"
+                        },
+                        {
+                            "pattern": "\\{symbol\\}"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "name",
+                "iso",
+                "symbols",
+                "decimals",
+                "format"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "additionalProperties": false
+}

@@ -1,0 +1,118 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Locales",
+    "description": "Unicode CLDR locales with a country, keyed by shortest BCP 47 tag.",
+    "type": "object",
+    "properties": {
+        "$schema": {
+            "type": "string"
+        }
+    },
+    "patternProperties": {
+        "^[a-z]{2,3}(-[A-Z][a-z]{3})?-[A-Z]{2}$": {
+            "type": "object",
+            "properties": {
+                "language": {
+                    "type": "string",
+                    "pattern": "^[a-z]{2,3}$",
+                    "description": "See languages.json."
+                },
+                "country": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$",
+                    "description": "ISO 3166-1 alpha-2 code, see the countries dataset."
+                },
+                "script": {
+                    "type": "string",
+                    "pattern": "^[A-Z][a-z]{3}$",
+                    "description": "See the scripts dataset, which also gives the text direction."
+                },
+                "common": {
+                    "type": "boolean",
+                    "description": "CLDR \"modern\" coverage level; a reasonable filter for a locale picker."
+                },
+                "number": {
+                    "type": "object",
+                    "properties": {
+                        "format": {
+                            "type": "object",
+                            "properties": {
+                                "decimal": {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                "group": {
+                                    "type": "string",
+                                    "minLength": 1
+                                }
+                            },
+                            "required": [
+                                "decimal",
+                                "group"
+                            ],
+                            "additionalProperties": false
+                        }
+                    },
+                    "required": [
+                        "format"
+                    ],
+                    "additionalProperties": false
+                },
+                "date": {
+                    "type": "object",
+                    "properties": {
+                        "first_day_of_week": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 7,
+                            "description": "ISO weekday: 1 = Monday … 7 = Sunday."
+                        },
+                        "24hour": {
+                            "type": "boolean"
+                        },
+                        "format": {
+                            "type": "object",
+                            "properties": {
+                                "date": {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                "time": {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                "datetime": {
+                                    "type": "string",
+                                    "minLength": 1
+                                }
+                            },
+                            "required": [
+                                "date",
+                                "time",
+                                "datetime"
+                            ],
+                            "additionalProperties": false,
+                            "description": "CLDR/ICU date pattern syntax (y, MM, d, H, h, mm, a). Not strftime, not PHP date()."
+                        }
+                    },
+                    "required": [
+                        "first_day_of_week",
+                        "24hour",
+                        "format"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "required": [
+                "language",
+                "script",
+                "country",
+                "common",
+                "number",
+                "date"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "additionalProperties": false
+}

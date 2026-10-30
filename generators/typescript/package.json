@@ -1,0 +1,17 @@
+{
+    "name": "@sajtii/datasets-generator",
+    "description": "Generates and tests the @sajtii/datasets TypeScript library in dist/.",
+    "private": true,
+    "type": "module",
+    "engines": {
+        "node": ">=24"
+    },
+    "scripts": {
+        "generate": "node generate.ts",
+        "test": "tsc -p tests/tsconfig.json && node --test \"tests/**/*.test.ts\""
+    },
+    "devDependencies": {
+        "@types/node": "^26.6.6",
+        "typescript": "^7.0.2"
+    }
+}

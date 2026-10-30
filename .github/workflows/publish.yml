@@ -1,0 +1,155 @@
+name: Publish
+
+on:
+  release:
+    types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag (v<major>.<YYYYMMDD>.<n>); the version to build
+        type: string
+        required: true
+      ref:
+        description: Commit to build; defaults to the tag, which then must exist
+        type: string
+        required: false
+        default: ''
+      publish:
+        description: Publish, rather than only build and test
+        type: boolean
+        required: false
+        default: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and test (v<major>.<YYYYMMDD>.<n>); nothing is published
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
+      languages: ${{ steps.languages.outputs.languages }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.event.release.tag_name || inputs.tag }}
+          fetch-depth: 0
+
+      - id: version
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          EVENT: ${{ github.event_name }}
+          PUBLISH_INPUT: ${{ inputs.publish }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [[ ! "$TAG" =~ ^v([0-9]+)\.([0-9]{8})\.([0-9]+)$ ]]; then
+            echo "::error::Tag '$TAG' is not v<major>.<YYYYMMDD>.<n>, e.g. v1.$(date -u +%Y%m%d).0"
+            exit 1
+          fi
+          day=${BASH_REMATCH[2]}
+          if [ "$(date -u -d "$day" +%Y%m%d 2>/dev/null)" != "$day" ]; then
+            echo "::error::Tag '$TAG' does not contain a valid date"
+            exit 1
+          fi
+          # only released code from the default branch is published
+          if ! git merge-base --is-ancestor HEAD "origin/$DEFAULT_BRANCH"; then
+            echo "::error::Tag '$TAG' is not on $DEFAULT_BRANCH"
+            exit 1
+          fi
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "publish=$([ "$EVENT" = release ] || [ "$PUBLISH_INPUT" = true ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - id: languages
+        run: |
+          languages=$(for config in generators/*/publish.json; do
+            jq -c --arg name "$(basename "$(dirname "$config")")" '. + {name: $name}' "$config"
+          done | jq -cs .)
+          echo "Languages: $languages"
+          echo "languages=$languages" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: discover
+    if: needs.discover.outputs.languages != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ${{ fromJSON(needs.discover.outputs.languages) }}
+    permissions:
+      contents: read
+      id-token: write 
+    defaults:
+      run:
+        working-directory: generators/${{ matrix.language.name }}
+    env:
+      VERSION: ${{ needs.discover.outputs.version }}
+      PUBLISH: ${{ needs.discover.outputs.publish }}
+      INSTALL: ${{ matrix.language.install }}
+      BUILD: ${{ matrix.language.build }}
+      TEST: ${{ matrix.language.test }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.event.release.tag_name || inputs.tag }}
+
+      - if: matrix.language.toolchain == 'php'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.language.toolchain_version }}
+
+      - if: matrix.language.toolchain == 'node'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.language.toolchain_version }}
+          registry-url: https://registry.npmjs.org
+
+      - name: Install
+        run: bash -c "$INSTALL"
+
+      - name: Regenerate
+        run: bash -c "$BUILD"
+
+      - name: Check the committed library is current
+        run: |
+          if [ -n "$(git status --porcelain -- dist)" ]; then
+            git status --short -- dist
+            echo "::error::dist/ at this tag is not what the generator produces; regenerate, commit and release again"
+            exit 1
+          fi
+
+      - name: Test
+        run: bash -c "$TEST"
+
+      - name: Publish to npm
+        if: matrix.language.provider == 'npm'
+        working-directory: generators/${{ matrix.language.name }}/${{ matrix.language.package }}
+        run: |
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+          npm pkg set repository.type=git "repository.url=git+$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          name=$(npm pkg get name | tr -d '"')
+          if npm view "$name@$VERSION" version >/dev/null 2>&1; then
+            echo "$name@$VERSION is already published" >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$PUBLISH" = true ]; then
+            npm publish --provenance --access public
+            echo "Published $name@$VERSION to npm" >> "$GITHUB_STEP_SUMMARY"
+          else
+            npm publish --dry-run --access public
+            echo "Dry run: $name@$VERSION built and tested, not published" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Publish to Packagist
+        if: matrix.language.provider == 'packagist'
+        run: |
+          echo "Packagist publishes $VERSION from the release tag through its GitHub hook;" \
+            "this job only checks that the tag's library is current and passes its tests." >> "$GITHUB_STEP_SUMMARY"

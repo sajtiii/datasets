@@ -1,0 +1,51 @@
+{
+    "entities": {
+        "continents": "Continent",
+        "regions": "Region",
+        "countries": "Country",
+        "subdivisions": "Subdivision",
+        "currencies": "Currency",
+        "timezones": "Timezone",
+        "languages": "Language",
+        "scripts": "Script",
+        "locales": "Locale"
+    },
+    "relations": [
+        { "from": "regions", "field": "continent", "to": "continents", "property": "continent", "code_field": "continent_code" },
+        { "from": "countries", "field": "region", "to": "regions", "property": "region", "code_field": "region_code" },
+        { "from": "countries", "field": "locale", "to": "locales", "property": "locale", "code_field": "locale_code" },
+        { "from": "countries", "field": "currencies", "to": "currencies", "property": "currencies", "code_field": "currency_codes" },
+        { "from": "countries", "field": "timezones", "to": "timezones", "property": "timezones", "code_field": "timezone_codes" },
+        { "from": "subdivisions", "field": "country", "to": "countries", "property": "country", "code_field": "country_code" },
+        { "from": "subdivisions", "field": "parent", "to": "subdivisions", "property": "parent", "code_field": "parent_code" },
+        { "from": "locales", "field": "language", "to": "languages", "property": "language", "code_field": "language_code" },
+        { "from": "locales", "field": "script", "to": "scripts", "property": "script", "code_field": "script_code" },
+        { "from": "locales", "field": "country", "to": "countries", "property": "country", "code_field": "country_code" },
+        { "from": "languages", "field": "script", "to": "scripts", "property": "script", "code_field": "script_code" },
+        { "from": "timezones", "field": "link", "to": "timezones", "property": "canonical", "code_field": "link" }
+    ],
+    "reverse": [
+        { "on": "continents", "property": "regions", "from": "regions", "field": "continent" },
+        { "on": "regions", "property": "countries", "from": "countries", "field": "region" },
+        { "on": "countries", "property": "subdivisions", "from": "subdivisions", "field": "country" },
+        { "on": "countries", "property": "locales", "from": "locales", "field": "country" },
+        { "on": "subdivisions", "property": "children", "from": "subdivisions", "field": "parent" },
+        { "on": "currencies", "property": "countries", "from": "countries", "field": "currencies" },
+        { "on": "timezones", "property": "countries", "from": "countries", "field": "timezones" },
+        { "on": "timezones", "property": "aliases", "from": "timezones", "field": "link" },
+        { "on": "languages", "property": "locales", "from": "locales", "field": "language" },
+        { "on": "scripts", "property": "languages", "from": "languages", "field": "script" },
+        { "on": "scripts", "property": "locales", "from": "locales", "field": "script" }
+    ],
+    "shortcuts": [
+        { "on": "countries", "property": "continent", "via": ["region", "continent"]}
+    ],
+    "helpers": {
+        "timezones": ["offset_at", "current_offset", "is_dst_at", "is_currently_in_dst", "observes_dst", "format_offset", "resolve"],
+        "currencies": ["format_amount", "to_minor_units", "from_minor_units"],
+        "locales": ["format_number", "is_right_to_left"],
+        "countries": ["is_valid_phone_number"],
+        "languages": ["is_right_to_left"],
+        "scripts": ["is_right_to_left"]
+    }
+}

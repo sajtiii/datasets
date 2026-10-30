@@ -1,0 +1,8 @@
+{
+    "provider": "packagist",
+    "toolchain": "php",
+    "toolchain_version": "8.4",
+    "install": "composer install --no-interaction --no-progress",
+    "build": "php generate.php",
+    "test": "vendor/bin/phpunit"
+}

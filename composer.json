@@ -1,0 +1,15 @@
+{
+    "name": "sajtii/datasets",
+    "description": "Countries, regions, subdivisions, currencies, timezones, languages, scripts and locales as typed PHP entities.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["countries", "currencies", "timezones", "languages", "locales", "iso-3166", "iso-4217", "iso-639", "cldr"],
+    "require": {
+        "php": ">=8.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Sajtii\\Datasets\\": "generators/php/dist/src/"
+        }
+    }
+}

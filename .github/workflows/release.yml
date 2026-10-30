@@ -1,0 +1,78 @@
+name: Release
+
+on:
+  push:
+    paths:
+      - 'generators/*/dist/**'
+      - 'composer.json'
+      - 'LICENSE'
+      - 'NOTICE'
+      - '.gitattributes'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.next.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: next
+        run: |
+          pattern='^v([0-9]+)\.([0-9]{8})\.([0-9]+)$'
+          if released=$(git tag --points-at HEAD | grep -E "$pattern" | head -1) && [ -n "$released" ]; then
+            echo "$GITHUB_SHA is already released as $released" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          major=$(git tag -l 'v*' | sed -nE "s/$pattern/\1/p" | sort -n | tail -1)
+          major=${major:-1}
+          day=$(date -u +%Y%m%d)
+          n=$(git tag -l "v$major.$day.*" | sed -nE "s/$pattern/\3/p" | sort -n | tail -1)
+          tag="v$major.$day.$(( ${n:--1} + 1 ))"
+          echo "Next release: $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: version
+    if: needs.version.outputs.tag != ''
+    uses: ./.github/workflows/publish.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      tag: ${{ needs.version.outputs.tag }}
+      ref: ${{ github.sha }}
+
+  release:
+    needs: [version, check]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          echo "Released $TAG" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: [version, release]
+    uses: ./.github/workflows/publish.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      tag: ${{ needs.version.outputs.tag }}
+      publish: true

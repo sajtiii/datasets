@@ -1,0 +1,236 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Countries",
+    "description": "ISO 3166-1 countries keyed by alpha-2 code.",
+    "type": "object",
+    "properties": {
+        "$schema": {
+            "type": "string"
+        }
+    },
+    "patternProperties": {
+        "^[A-Z]{2}$": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "object",
+                    "properties": {
+                        "en": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Short English name."
+                        },
+                        "official": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "ISO 3166 English short name as published by ISO."
+                        },
+                        "native": {
+                            "type": "object",
+                            "description": "Name in each official language, keyed by language tag (see languages.json).",
+                            "patternProperties": {
+                                "^[a-z]{2,3}(-[A-Z][a-z]{3})?$": {
+                                    "type": "string",
+                                    "minLength": 1
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "required": [
+                        "en",
+                        "official",
+                        "native"
+                    ],
+                    "additionalProperties": false
+                },
+                "iso": {
+                    "type": "object",
+                    "properties": {
+                        "alpha3": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$"
+                        },
+                        "numeric": {
+                            "type": "string",
+                            "pattern": "^[0-9]{3}$"
+                        }
+                    },
+                    "required": [
+                        "alpha3",
+                        "numeric"
+                    ],
+                    "additionalProperties": false
+                },
+                "flag": {
+                    "type": "object",
+                    "properties": {
+                        "emoji": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 2,
+                            "description": "Flag emoji (two regional indicator symbols)."
+                        },
+                        "svg": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "pattern": "^<svg[\\s>]",
+                            "description": "Inline 4:3 SVG from flag-icons (MIT licence); null if it has none."
+                        }
+                    },
+                    "required": [
+                        "emoji",
+                        "svg"
+                    ],
+                    "additionalProperties": false
+                },
+                "region": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}-[A-Z]{2}$",
+                    "description": "See regions.json; its first two letters are the continent."
+                },
+                "tld": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "pattern": "^[a-z]{2}$",
+                    "description": "Country-code top-level domain without the dot."
+                },
+                "locale": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?-[A-Z]{2}$",
+                    "description": "Default locale, see locales.json."
+                },
+                "phone": {
+                    "type": "object",
+                    "properties": {
+                        "prefixes": {
+                            "type": "object",
+                            "properties": {
+                                "country": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "Calling code, dialled to reach this country (+36).",
+                                    "pattern": "^\\+[0-9]{1,4}$"
+                                },
+                                "international": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "International prefix (IDD / exit code), dialled from this country before a foreign number (00, 011)."
+                                },
+                                "national": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "National (trunk) prefix, dialled before a domestic number (0, 06, 1)."
+                                }
+                            },
+                            "required": [
+                                "country",
+                                "international",
+                                "national"
+                            ],
+                            "additionalProperties": false
+                        },
+                        "lengths": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "description": "Possible national number lengths."
+                        },
+                        "pattern": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "description": "Regex for a valid national number (without prefixes)."
+                        }
+                    },
+                    "required": [
+                        "prefixes",
+                        "lengths",
+                        "pattern"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Telephone numbering (libphonenumber)."
+                },
+                "units": {
+                    "type": "object",
+                    "properties": {
+                        "system": {
+                            "enum": [
+                                "metric",
+                                "us",
+                                "uk"
+                            ]
+                        },
+                        "paper": {
+                            "enum": [
+                                "a4",
+                                "letter"
+                            ]
+                        },
+                        "temperature": {
+                            "enum": [
+                                "celsius",
+                                "fahrenheit"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "system",
+                        "paper",
+                        "temperature"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Measurement conventions (CLDR measurementData)."
+                },
+                "currencies": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                    },
+                    "uniqueItems": true,
+                    "description": "See currencies.json."
+                },
+                "timezones": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$"
+                    },
+                    "uniqueItems": true,
+                    "description": "See timezones.json."
+                }
+            },
+            "required": [
+                "name",
+                "iso",
+                "flag",
+                "region",
+                "tld",
+                "locale",
+                "phone",
+                "units",
+                "currencies",
+                "timezones"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "additionalProperties": false
+}

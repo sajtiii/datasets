@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: composer
+    directory: /generators/php
+    schedule:
+      interval: weekly
+    groups:
+      php-dev:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /generators/typescript
+    schedule:
+      interval: weekly
+    groups:
+      typescript-dev:
+        patterns: ['*']
