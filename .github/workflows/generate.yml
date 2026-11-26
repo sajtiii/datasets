@@ -1,32 +1,28 @@
-name: Generate libraries
+name: Build libraries
 
 on:
   workflow_call:
     inputs:
-      branch:
-        description: Branch to regenerate and commit to
+      ref:
+        description: Branch or commit to build
         type: string
         required: true
-  pull_request:
-    paths:
-      - 'datasets/**'
-      - 'generators/**'
-      - 'composer.json'
-      - '.github/workflows/generate.yml'
+  # the data pull request is opened with the workflow token, which does not trigger pull_request;
+  # update.yml dispatches this workflow on its branch instead, so the check still shows on it
+  workflow_dispatch:
+  pull_request:  # no path filter: branch protection requires this check on every pull request
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: generate-${{ inputs.branch || github.head_ref }}
+  group: generate-${{ inputs.ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
   discover:
     runs-on: ubuntu-latest
     outputs:
-      ref: ${{ steps.target.outputs.ref }}
-      push: ${{ steps.target.outputs.push }}
       languages: ${{ steps.languages.outputs.languages }}
     steps:
       - id: target
@@ -48,7 +44,7 @@ jobs:
 
       - uses: actions/checkout@v7
         with:
-          ref: ${{ steps.target.outputs.ref }}
+          ref: ${{ inputs.ref }}
 
       - id: languages
         run: |
@@ -58,7 +54,8 @@ jobs:
           echo "Languages: $languages"
           echo "languages=$languages" >> "$GITHUB_OUTPUT"
 
-  generate:
+  build:
+    name: ${{ matrix.language.name }}
     needs: discover
     if: needs.discover.outputs.languages != '[]'
     runs-on: ubuntu-latest
@@ -76,7 +73,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.discover.outputs.ref }}
+          ref: ${{ inputs.ref }}
 
       - if: matrix.language.toolchain == 'php'
         uses: shivammathur/setup-php@v2
@@ -91,7 +88,7 @@ jobs:
       - name: Install
         run: bash -c "$INSTALL"
 
-      - name: Regenerate
+      - name: Build
         run: bash -c "$BUILD"
 
       - name: Test
@@ -102,6 +99,7 @@ jobs:
           name: dist-${{ matrix.language.name }}
           path: generators/${{ matrix.language.name }}/dist
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 7
 
   commit:

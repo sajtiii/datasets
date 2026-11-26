@@ -194,8 +194,8 @@ one-off exceptions in the tz database (a country postponing its switch for a yea
 
 ## Tests
 
-Every generator ships a test suite for the library it generates, run by CI on every pull request
-that changes data or generators (its `publish.json` `test` command). It must
+Every generator ships a test suite for the library it generates, run by CI on every push that
+changes data or generators and before every release (its `publish.json` `test` command). It must
 cover:
 
 - **Lookups:** `from` and `tryFrom` for known and unknown codes, the error message, exact matching
@@ -210,7 +210,6 @@ cover:
   the test: every entity of every dataset loads under the language's strictest type checks, every
   relation resolves, and every reverse relation lists exactly the entities whose forward relation
   points at it.
-- **Up to date:** the committed generated output equals a fresh generation from the current data.
 - **Helpers:** every entity has every helper `model.json` lists for it, and each helper gives
   known results, including its edge cases (DST switch instants in both hemispheres, rounding,
   negative amounts, national and international phone numbers).
@@ -220,8 +219,10 @@ relation tests check known values.
 
 ## Releases
 
-All languages are released together, under one version, by publishing a GitHub release; see
-`CLAUDE.md` for the version scheme. Every package ships the project's `LICENSE` (MIT) and `NOTICE`,
+All languages are released together, under one version, as a GitHub release made automatically
+when the default branch changes; see `CLAUDE.md`. Each language has `generate/run.sh`, which builds
+its publishable package in `dist/` (never committed), copying any static files from
+`generate/files/`. Every package ships the project's `LICENSE` (MIT) and `NOTICE`,
 which lists the data sources and their terms. Each language folder has a `publish.json` telling the
 publish workflow how to build, test and publish it.
 

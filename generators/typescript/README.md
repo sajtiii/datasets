@@ -8,21 +8,24 @@ specific to TypeScript.
 ```sh
 cd generators/typescript
 npm ci
-node generate.ts
+generate/run.sh
 ```
 
-It reads `../model.json` and every `datasets/*/schema.json` and `data.json`, writes TypeScript
-sources to `dist/src/` and the data to `dist/data/`, then compiles them with the pinned `tsc` into
-`dist/lib/` (JavaScript plus `.d.ts`). `dist/` is the npm package `@sajtii/datasets` and is
-committed; the Generate libraries workflow regenerates and commits it on every pull request that
-changes data or generators. Never edit `dist/` by hand.
+`generate.ts` reads `../model.json` and every `datasets/*/schema.json` and `data.json` and writes
+TypeScript sources to `src/` and the data to `data/`; `run.sh` adds `generate/files/` and the
+repository's `LICENSE` and `NOTICE`, compiles everything with the pinned `tsc` into `lib/`
+(JavaScript plus `.d.ts`), and only then replaces `dist/`. `dist/` is the npm package
+`@sajtii/datasets`; it is not committed (the release workflow builds it, see `CLAUDE.md`).
 
 The generator and the tests run on Node 24's built-in type stripping, so they need no build step,
 but may only use erasable TypeScript syntax (no enums, namespaces or constructor parameter
 properties). The generated library is compiled, so it can use any syntax.
 
 ```
-generate.ts                  the generator; an optional argument writes somewhere other than dist/
+generate/
+  run.sh                     entry point; an optional argument writes somewhere other than dist/
+  generate.ts                the generator
+  files/                     copied into dist/ as they are: package.json, tsconfig.json
 helpers/                     hand-written helper modules, copied into dist/src/helpers/
 package.json                 dev tooling only (TypeScript, Node types); dist/ has its own package.json
 publish.json                 how the publish workflow builds, tests and releases this language
@@ -107,12 +110,11 @@ browser needs a bundler that resolves `require` of JSON.
 
 ## Publishing
 
-The publish workflow publishes `dist/` to npm when a GitHub release is published. Two fields of
-`dist/package.json` are only filled in there, so the committed file stays the same between
-releases: `version` (from the release tag; `0.0.0` in the repository) and `repository` (the GitHub
+The publish workflow publishes the release's `dist/` to npm. Two fields of `dist/package.json` are
+only filled in there: `version` (from the release tag; `0.0.0` in the repository) and `repository` (the GitHub
 repository the workflow runs in). It publishes with npm trusted publishing, so no token is stored,
-and the package gets a provenance statement. `LICENSE` and `NOTICE` are copied into `dist/` by the
-generator, and only `lib/`, `data/` and those two files are packed.
+and the package gets a provenance statement. `LICENSE` and `NOTICE` are copied into `dist/` by
+`run.sh`, and only `lib/`, `data/` and those two files are packed.
 
 ## Testing
 
@@ -124,7 +126,7 @@ npm test
 
 `npm test` type-checks the tests with `tsc`, then runs them with `node --test`, which gives each
 test file its own process. The suite covers everything the shared guide lists. The tests import
-`dist/lib/`, so run `generate.ts` first; `dist.test.ts` fails if you forget.
+`dist/lib/`, so run `generate/run.sh` first.
 
 - `immutability.test.ts` checks both levels: `@ts-expect-error` lines make `tsc` fail if the types
   ever allow an assignment, and the assertions check that the frozen objects reject it at runtime.

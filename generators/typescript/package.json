@@ -7,7 +7,7 @@
         "node": ">=24"
     },
     "scripts": {
-        "generate": "node generate.ts",
+        "generate": "generate/run.sh",
         "test": "tsc -p tests/tsconfig.json && node --test \"tests/**/*.test.ts\""
     },
     "devDependencies": {

@@ -14,6 +14,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 concurrency:
   group: update-datasets
@@ -121,6 +122,7 @@ jobs:
             git commit -m "$title" -m "$changed"
             git pull --rebase
             git push
+            gh workflow run generate.yml --ref "$GITHUB_REF_NAME"
             echo "branch=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -130,8 +132,12 @@ jobs:
           git commit -m "$title" -m "$changed"
           git push origin "$branch"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
-          body=$(printf 'Scheduled data update. Changed datasets:\n\n%s\n\nThe Generate libraries workflow regenerates and tests every library and commits them to this branch; merge once that commit is here.' "$changed")
-          url=$(gh pr create --head "$branch" --base "$DEFAULT_BRANCH" --title "$title" --body "$body")
+          body=$(printf 'Scheduled data update. Changed datasets:\n\n%s\n\nThe Build libraries check builds and tests every library from this data. Merging releases it.' "$changed")
+          maintainers=$(gh api "repos/$GITHUB_REPOSITORY/collaborators" --paginate \
+            --jq '.[] | select(.permissions.maintain) | .login' | paste -sd, -)
+          gh workflow run generate.yml --ref "$branch"  # pull_request does not fire for this token
+          url=$(gh pr create --head "$branch" --base "$DEFAULT_BRANCH" --title "$title" --body "$body" \
+            ${maintainers:+--assignee "$maintainers"})
           pr=${url##*/}
           echo "Opened $url" >> "$GITHUB_STEP_SUMMARY"
 
@@ -142,12 +148,3 @@ jobs:
             gh pr close "$old" --delete-branch --comment "Superseded by #$pr."
             echo "Closed superseded pull request #$old" >> "$GITHUB_STEP_SUMMARY"
           done
-
-  generate:
-    needs: commit
-    if: needs.commit.outputs.branch != ''
-    uses: ./.github/workflows/generate.yml
-    permissions:
-      contents: write
-    with:
-      branch: ${{ needs.commit.outputs.branch }}

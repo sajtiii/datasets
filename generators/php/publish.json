@@ -3,6 +3,6 @@
     "toolchain": "php",
     "toolchain_version": "8.4",
     "install": "composer install --no-interaction --no-progress",
-    "build": "php generate.php",
+    "build": "generate/run.sh",
     "test": "vendor/bin/phpunit"
 }

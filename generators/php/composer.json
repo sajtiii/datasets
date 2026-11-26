@@ -16,7 +16,7 @@
         }
     },
     "scripts": {
-        "generate": "@php generate.php",
+        "generate": "generate/run.sh",
         "test": "phpunit"
     },
     "config": {

@@ -6,17 +6,18 @@ specific to PHP.
 ## Running it
 
 ```sh
-php generators/php/generate.php
+generators/php/generate/run.sh
 ```
 
-It reads `../model.json` and every `datasets/*/schema.json` and `data.json`, and replaces
-`dist/src/` and `dist/data/`. `dist/` is the library of the Composer package `sajtii/datasets`
-(namespace `Sajtii\Datasets`, PHP 8.4+ for property hooks) and is committed; the Generate
-libraries workflow regenerates and commits it on every pull request that changes data or
-generators. Never edit `dist/` by hand.
+`generate.php` reads `../model.json` and every `datasets/*/schema.json` and `data.json` and writes
+`src/` and `data/`; `run.sh` then replaces `dist/` with them. `dist/` is the library of the
+Composer package `sajtii/datasets` (namespace `Sajtii\Datasets`, PHP 8.4+ for property hooks); it
+is not committed, only added to each release's tag (see below).
 
 ```
-generate.php                 the generator; an optional argument writes somewhere other than dist/
+generate/
+  run.sh                     entry point; an optional argument writes somewhere other than dist/
+  generate.php               the generator
 helpers/                     hand-written helper traits, copied into dist/src/Helpers/
 composer.json                dev tooling only (PHPUnit), not the published package
 publish.json                 how the publish workflow builds, tests and releases this language
@@ -52,9 +53,10 @@ package is this repository itself:
 - **`/.gitattributes`** marks everything except `composer.json`, `LICENSE`, `NOTICE` and
   `generators/php/dist/` as `export-ignore`. Composer installs from the tag's archive, which leaves
   those paths out, so users download only the library and its data.
-- **Releases** come from the repository's tags: publishing a GitHub release creates the tag and
-  Packagist picks it up through its GitHub hook, so the publish workflow uploads nothing for PHP.
-  Its PHP job only checks that the tag's `dist/` is current and passes the tests.
+- **Releases** come from the repository's tags. Each release tag points at a commit on top of the
+  released default-branch commit that adds the built `dist/`, so the tag's archive contains the
+  library although the branch does not. Packagist picks the tag up through its GitHub hook, so the
+  publish workflow uploads nothing for PHP; its PHP job only runs the tests on the tag.
 - The archive rules also apply to the "Source code" zips GitHub attaches to releases, which
   therefore contain only the PHP package; clone the repository for the full source.
 
@@ -67,8 +69,8 @@ vendor/bin/phpunit
 ```
 
 The suite covers everything the shared guide lists. Tests load the library straight from `dist/`
-(the dev `composer.json` maps the namespace there), so run `generate.php` first; `DistTest` fails if
-you forget. `DatasetIntegrityTest` reads `../model.json`, so new datasets and relations need no new
+(the dev `composer.json` maps the namespace there), so run `generate/run.sh` first.
+`DatasetIntegrityTest` reads `../model.json`, so new datasets and relations need no new
 integrity test, but new fields and relations still get a known-value case in `RelationTest`.
 
 ## Naming
