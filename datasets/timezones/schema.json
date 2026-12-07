@@ -1,0 +1,130 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Timezones",
+    "description": "tz database zones keyed by TZ identifier. Aliases are included with a link to their canonical zone.",
+    "type": "object",
+    "properties": {
+        "$schema": {
+            "type": "string"
+        }
+    },
+    "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$": {
+            "type": "object",
+            "properties": {
+                "offset": {
+                    "type": "integer",
+                    "minimum": -43200,
+                    "maximum": 50400,
+                    "multipleOf": 60,
+                    "description": "Standard time UTC offset in seconds."
+                },
+                "dst": {
+                    "type": "object",
+                    "description": "Present only for zones that currently observe DST.",
+                    "properties": {
+                        "offset": {
+                            "type": "integer",
+                            "minimum": -43200,
+                            "maximum": 50400,
+                            "multipleOf": 60,
+                            "description": "Daylight saving time UTC offset in seconds."
+                        },
+                        "starts": {
+                            "type": "object",
+                            "description": "Yearly rule for when DST starts.",
+                            "properties": {
+                                "month": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 12
+                                },
+                                "week": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 5,
+                                    "description": "Which occurrence of the weekday in the month; 5 = last."
+                                },
+                                "weekday": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 7,
+                                    "description": "ISO weekday: 1 = Monday … 7 = Sunday."
+                                },
+                                "time": {
+                                    "type": "integer",
+                                    "minimum": -601200,
+                                    "maximum": 601200,
+                                    "description": "Seconds after local midnight, on the clock in use just before the switch. Can be negative or past 24h (Israel: 26:00)."
+                                }
+                            },
+                            "required": [
+                                "month",
+                                "week",
+                                "weekday",
+                                "time"
+                            ],
+                            "additionalProperties": false
+                        },
+                        "ends": {
+                            "type": "object",
+                            "description": "Yearly rule for when DST ends.",
+                            "properties": {
+                                "month": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 12
+                                },
+                                "week": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 5,
+                                    "description": "Which occurrence of the weekday in the month; 5 = last."
+                                },
+                                "weekday": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 7,
+                                    "description": "ISO weekday: 1 = Monday … 7 = Sunday."
+                                },
+                                "time": {
+                                    "type": "integer",
+                                    "minimum": -601200,
+                                    "maximum": 601200,
+                                    "description": "Seconds after local midnight, on the clock in use just before the switch. Can be negative or past 24h (Israel: 26:00)."
+                                }
+                            },
+                            "required": [
+                                "month",
+                                "week",
+                                "weekday",
+                                "time"
+                            ],
+                            "additionalProperties": false
+                        }
+                    },
+                    "required": [
+                        "offset",
+                        "starts",
+                        "ends"
+                    ],
+                    "additionalProperties": false
+                },
+                "link": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$",
+                    "description": "Canonical zone this identifier is an alias of; null for canonical zones."
+                }
+            },
+            "required": [
+                "offset",
+                "link"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "additionalProperties": false
+}

@@ -1,0 +1,105 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Languages",
+    "description": "ISO 639-3 languages keyed by BCP 47 language code: ISO 639-1 where it exists, else ISO 639-3.",
+    "type": "object",
+    "properties": {
+        "$schema": {
+            "type": "string"
+        }
+    },
+    "patternProperties": {
+        "^[a-z]{2,3}$": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "object",
+                    "properties": {
+                        "en": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "CLDR's English name, or ISO 639-3's reference name where CLDR has none."
+                        },
+                        "native": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "minLength": 1,
+                            "description": "Name in the language itself (CLDR); null where CLDR has none."
+                        }
+                    },
+                    "required": [
+                        "en",
+                        "native"
+                    ],
+                    "additionalProperties": false
+                },
+                "iso": {
+                    "type": "object",
+                    "properties": {
+                        "alpha2": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "pattern": "^[a-z]{2}$",
+                            "description": "ISO 639-1 code."
+                        },
+                        "alpha3": {
+                            "type": "string",
+                            "pattern": "^[a-z]{3}$",
+                            "description": "ISO 639-3 code (same as ISO 639-2/T where that exists)."
+                        },
+                        "alpha3b": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "pattern": "^[a-z]{3}$",
+                            "description": "ISO 639-2/B bibliographic code (ger, fre, chi); null for languages not in ISO 639-2."
+                        }
+                    },
+                    "required": [
+                        "alpha2",
+                        "alpha3",
+                        "alpha3b"
+                    ],
+                    "additionalProperties": false
+                },
+                "scope": {
+                    "enum": [
+                        "individual",
+                        "macrolanguage"
+                    ]
+                },
+                "type": {
+                    "enum": [
+                        "living",
+                        "extinct",
+                        "ancient",
+                        "historical",
+                        "constructed"
+                    ]
+                },
+                "script": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "pattern": "^[A-Z][a-z]{3}$",
+                    "description": "Default script (CLDR), see the scripts dataset for its direction; null where CLDR has none."
+                }
+            },
+            "required": [
+                "name",
+                "iso",
+                "scope",
+                "type",
+                "script"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "additionalProperties": false
+}

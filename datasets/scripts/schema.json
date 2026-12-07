@@ -1,0 +1,61 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Scripts",
+    "description": "ISO 15924 writing systems keyed by four-letter code.",
+    "type": "object",
+    "properties": {
+        "$schema": {
+            "type": "string"
+        }
+    },
+    "patternProperties": {
+        "^[A-Z][a-z]{3}$": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "object",
+                    "properties": {
+                        "en": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "CLDR's English name, or the official ISO 15924 name where CLDR has none."
+                        }
+                    },
+                    "required": [
+                        "en"
+                    ],
+                    "additionalProperties": false
+                },
+                "iso": {
+                    "type": "object",
+                    "properties": {
+                        "numeric": {
+                            "type": "string",
+                            "pattern": "^[0-9]{3}$",
+                            "description": "ISO 15924 numeric code."
+                        }
+                    },
+                    "required": [
+                        "numeric"
+                    ],
+                    "additionalProperties": false
+                },
+                "direction": {
+                    "enum": [
+                        "ltr",
+                        "rtl",
+                        null
+                    ],
+                    "description": "Text direction (CLDR script metadata); null where CLDR has none."
+                }
+            },
+            "required": [
+                "name",
+                "iso",
+                "direction"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "additionalProperties": false
+}

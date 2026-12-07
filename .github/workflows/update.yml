@@ -1,0 +1,143 @@
+name: Update datasets
+
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_call:
+    inputs:
+      datasets:
+        description: Space-separated dataset names to update; empty updates all
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-datasets
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      datasets: ${{ steps.find.outputs.datasets }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: find
+        env:
+          REQUESTED: ${{ inputs.datasets }}
+        run: |
+          mapfile -t all < <(find datasets -mindepth 3 -maxdepth 3 -path 'datasets/*/update/run.sh' | cut -d/ -f2 | sort)
+          if [ -z "${REQUESTED// }" ]; then
+            selected=("${all[@]}")
+          else
+            selected=()
+            for name in $REQUESTED; do
+              if [[ ! " ${all[*]} " =~ " $name " ]]; then
+                echo "::error::Unknown dataset '$name'. Available: ${all[*]}"
+                exit 1
+              fi
+              selected+=("$name")
+            done
+          fi
+          json=$(jq -cn '$ARGS.positional' --args "${selected[@]}")
+          echo "Datasets: $json"
+          echo "datasets=$json" >> "$GITHUB_OUTPUT"
+
+  update:
+    needs: discover
+    if: needs.discover.outputs.datasets != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: ${{ fromJSON(needs.discover.outputs.datasets) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run update/run.sh
+        run: bash "datasets/${{ matrix.dataset }}/update/run.sh"
+
+      - name: Check schema.json is a valid JSON Schema
+        working-directory: datasets/${{ matrix.dataset }}
+        run: pipx run check-jsonschema==0.29.4 --check-metaschema schema.json
+
+      - name: Check data.json against schema.json
+        working-directory: datasets/${{ matrix.dataset }}
+        run: pipx run check-jsonschema==0.29.4 --schemafile schema.json data.json
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dataset-${{ matrix.dataset }}
+          path: datasets/${{ matrix.dataset }}/data.json
+          if-no-files-found: error
+          retention-days: 7
+
+  commit:
+    needs: [discover, update]
+    if: ${{ !cancelled() && needs.discover.outputs.datasets != '[]' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: dataset-*
+          path: artifacts
+
+      - name: Copy updated datasets into place
+        run: |
+          shopt -s nullglob
+          for dir in artifacts/dataset-*; do
+            name=${dir#artifacts/dataset-}
+            cp "$dir/data.json" "datasets/$name/data.json"
+          done
+
+      - name: Commit, then open or update the pull request
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PR_PREFIX: automated/data-update-
+        run: |
+          git add datasets/*/data.json
+          if git diff --cached --quiet; then
+            echo "No dataset changes."
+            exit 0
+          fi
+          now=$(date -u '+%Y-%m-%d %H:%M')  # one clock reading for the title and the branch
+          title="Update $now"
+          changed=$(git diff --cached --name-only -- datasets | cut -d/ -f2 | sort -u | sed 's/^/- /')
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          if [ "$GITHUB_REF_NAME" != "$DEFAULT_BRANCH" ]; then
+            git commit -m "$title" -m "$changed"
+            git pull --rebase
+            git push
+            exit 0
+          fi
+
+          branch="$PR_PREFIX$(echo "$now" | tr -d ':-' | tr ' ' '-')"  # e.g. automated/data-update-20261102-0400
+          git switch -c "$branch"
+          git commit -m "$title" -m "$changed"
+          git push origin "$branch"
+          body=$(printf 'Scheduled data update. Changed datasets:\n\n%s\n\nThe Build libraries check builds and tests every library from this data. Merging releases it.' "$changed")
+          maintainers=$(gh api "repos/$GITHUB_REPOSITORY/collaborators" --paginate \
+            --jq '.[] | select(.permissions.maintain) | .login' | paste -sd, -)
+          url=$(gh pr create --head "$branch" --base "$DEFAULT_BRANCH" --title "$title" --body "$body" \
+            ${maintainers:+--assignee "$maintainers"})
+          pr=${url##*/}
+          echo "Opened $url" >> "$GITHUB_STEP_SUMMARY"
+
+          # older data updates are superseded: this one contains all of their changes
+          gh pr list --base "$DEFAULT_BRANCH" --state open --json number,headRefName \
+            --jq ".[] | select(.headRefName | startswith(\"$PR_PREFIX\")) | select(.headRefName != \"$branch\") | .number" |
+          while read -r old; do
+            gh pr close "$old" --delete-branch --comment "Superseded by #$pr."
+            echo "Closed superseded pull request #$old" >> "$GITHUB_STEP_SUMMARY"
+          done

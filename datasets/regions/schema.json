@@ -1,0 +1,48 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Regions",
+    "description": "UN M49 regions keyed by <continent>-<initials>.",
+    "type": "object",
+    "properties": {
+        "$schema": {
+            "type": "string"
+        }
+    },
+    "patternProperties": {
+        "^[A-Z]{2}-[A-Z]{2}$": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "object",
+                    "properties": {
+                        "en": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    },
+                    "required": [
+                        "en"
+                    ],
+                    "additionalProperties": false
+                },
+                "m49": {
+                    "type": "string",
+                    "pattern": "^[0-9]{3}$",
+                    "description": "UN M49 code."
+                },
+                "continent": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$",
+                    "description": "See continents.json."
+                }
+            },
+            "required": [
+                "name",
+                "m49",
+                "continent"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "additionalProperties": false
+}

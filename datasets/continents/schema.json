@@ -1,0 +1,42 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Continents",
+    "description": "Seven continents keyed by two-letter code.",
+    "type": "object",
+    "properties": {
+        "$schema": {
+            "type": "string"
+        }
+    },
+    "patternProperties": {
+        "^[A-Z]{2}$": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "object",
+                    "properties": {
+                        "en": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    },
+                    "required": [
+                        "en"
+                    ],
+                    "additionalProperties": false
+                },
+                "m49": {
+                    "type": "string",
+                    "pattern": "^[0-9]{3}$",
+                    "description": "UN M49 code."
+                }
+            },
+            "required": [
+                "name",
+                "m49"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "additionalProperties": false
+}

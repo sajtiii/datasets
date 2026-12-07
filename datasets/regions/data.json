@@ -1,0 +1,164 @@
+{
+    "$schema": "./schema.json",
+    "AF-EA": {
+        "name": {
+            "en": "Eastern Africa"
+        },
+        "m49": "014",
+        "continent": "AF"
+    },
+    "AF-MA": {
+        "name": {
+            "en": "Middle Africa"
+        },
+        "m49": "017",
+        "continent": "AF"
+    },
+    "AF-NA": {
+        "name": {
+            "en": "Northern Africa"
+        },
+        "m49": "015",
+        "continent": "AF"
+    },
+    "AF-SA": {
+        "name": {
+            "en": "Southern Africa"
+        },
+        "m49": "018",
+        "continent": "AF"
+    },
+    "AF-WA": {
+        "name": {
+            "en": "Western Africa"
+        },
+        "m49": "011",
+        "continent": "AF"
+    },
+    "AN-AN": {
+        "name": {
+            "en": "Antarctica"
+        },
+        "m49": "010",
+        "continent": "AN"
+    },
+    "AS-CA": {
+        "name": {
+            "en": "Central Asia"
+        },
+        "m49": "143",
+        "continent": "AS"
+    },
+    "AS-EA": {
+        "name": {
+            "en": "Eastern Asia"
+        },
+        "m49": "030",
+        "continent": "AS"
+    },
+    "AS-SA": {
+        "name": {
+            "en": "Southern Asia"
+        },
+        "m49": "034",
+        "continent": "AS"
+    },
+    "AS-SE": {
+        "name": {
+            "en": "South-eastern Asia"
+        },
+        "m49": "035",
+        "continent": "AS"
+    },
+    "AS-WA": {
+        "name": {
+            "en": "Western Asia"
+        },
+        "m49": "145",
+        "continent": "AS"
+    },
+    "EU-EE": {
+        "name": {
+            "en": "Eastern Europe"
+        },
+        "m49": "151",
+        "continent": "EU"
+    },
+    "EU-NE": {
+        "name": {
+            "en": "Northern Europe"
+        },
+        "m49": "154",
+        "continent": "EU"
+    },
+    "EU-SE": {
+        "name": {
+            "en": "Southern Europe"
+        },
+        "m49": "039",
+        "continent": "EU"
+    },
+    "EU-WE": {
+        "name": {
+            "en": "Western Europe"
+        },
+        "m49": "155",
+        "continent": "EU"
+    },
+    "NA-CA": {
+        "name": {
+            "en": "Central America"
+        },
+        "m49": "013",
+        "continent": "NA"
+    },
+    "NA-CB": {
+        "name": {
+            "en": "Caribbean"
+        },
+        "m49": "029",
+        "continent": "NA"
+    },
+    "NA-NA": {
+        "name": {
+            "en": "Northern America"
+        },
+        "m49": "021",
+        "continent": "NA"
+    },
+    "OC-AU": {
+        "name": {
+            "en": "Australia and New Zealand"
+        },
+        "m49": "053",
+        "continent": "OC"
+    },
+    "OC-ME": {
+        "name": {
+            "en": "Melanesia"
+        },
+        "m49": "054",
+        "continent": "OC"
+    },
+    "OC-MI": {
+        "name": {
+            "en": "Micronesia"
+        },
+        "m49": "057",
+        "continent": "OC"
+    },
+    "OC-PO": {
+        "name": {
+            "en": "Polynesia"
+        },
+        "m49": "061",
+        "continent": "OC"
+    },
+    "SA-SA": {
+        "name": {
+            "en": "South America"
+        },
+        "m49": "005",
+        "continent": "SA"
+    }
+}
